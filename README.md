@@ -27,6 +27,7 @@ print head for collisions and download printer-ready G-code.
 - [Documentation](#documentation)
 - [Safety notice](#safety-notice)
 - [Acknowledgements](#acknowledgements)
+- [License](#license)
 
 ## Features
 
@@ -224,3 +225,10 @@ Leas for designing a printer's toolpath point by point, without a slicer. The id
 G-code file Thin Air produces is generated with it. Thin Air is an independent project, not affiliated with them.
 
 The online version runs on [Pyodide](https://pyodide.org) and draws its preview with [three.js](https://threejs.org).
+
+## License
+
+Thin Air is free software, released under the [GNU General Public License v3.0](LICENSE). You may use, study, modify
+and share it; any version you distribute must stay under the same license and include its source code.
+
+It uses the same license as [FullControl](https://github.com/FullControlXYZ/fullcontrol), which it is built on.
