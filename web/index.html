@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="static/styles.css">
   <script type="importmap">
     {"imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -25,6 +25,7 @@
       <a href="#/" data-scroll="designs">Diseños</a>
       <a href="#/" data-scroll="printing">Antes de imprimir</a>
       <button class="nav-link" type="button" id="open-machine">Mi máquina</button>
+      <a class="nav-icon" href="https://github.com/Japaro79/thin-air" target="_blank" rel="noopener" aria-label="Código fuente en GitHub" title="Código fuente en GitHub"><i class="ph ph-github-logo" aria-hidden="true"></i></a>
     </nav>
   </header>
 
@@ -49,7 +50,7 @@
       <div class="chips" id="chips" role="group" aria-label="Filtrar por técnica"></div>
       <p class="technique" id="technique" aria-live="polite"></p>
       <div class="tiles" id="tiles"></div>
-      <p class="empty" id="catalogue-error" hidden>No se ha podido cargar el catálogo de diseños. Comprueba que el servidor está en marcha y recarga la página.</p>
+      <p class="empty" id="catalogue-error" hidden>No se ha podido cargar el catálogo de diseños. Comprueba tu conexión y recarga la página.</p>
     </section>
 
     <section class="printing" id="printing">
@@ -108,7 +109,13 @@
     </section>
 
     <footer class="footer">
-      <p>Thin Air genera el G-code con <a href="https://github.com/FullControlXYZ/fullcontrol" target="_blank" rel="noopener">FullControl</a>, la biblioteca de código abierto de Andrew Gleadall y Dirk Leas. Es un proyecto independiente, sin relación con ellos.</p>
+      <p>Thin Air nace de <a href="https://fullcontrol.xyz" target="_blank" rel="noopener">FullControl</a>, la biblioteca de código abierto de Andrew Gleadall y Dirk Leas para diseñar la trayectoria de la boquilla punto a punto, sin pasar por un slicer. De ahí sale la idea, y con ella se genera cada G-code. Es un proyecto independiente, sin relación con ellos.</p>
+      <p>Los cálculos se hacen en tu navegador: nada de lo que diseñas sale de tu ordenador.</p>
+      <ul class="footer-links">
+        <li><a href="https://github.com/Japaro79/thin-air" target="_blank" rel="noopener"><i class="ph ph-github-logo" aria-hidden="true"></i>Thin Air en GitHub</a></li>
+        <li><a href="https://fullcontrol.xyz" target="_blank" rel="noopener"><i class="ph ph-globe" aria-hidden="true"></i>fullcontrol.xyz</a></li>
+        <li><a href="https://github.com/FullControlXYZ/fullcontrol" target="_blank" rel="noopener"><i class="ph ph-code" aria-hidden="true"></i>FullControl en GitHub</a></li>
+      </ul>
     </footer>
   </main>
 
@@ -207,6 +214,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="/static/app.js"></script>
+  <script type="module" src="static/app.js"></script>
 </body>
 </html>

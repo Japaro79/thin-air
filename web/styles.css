@@ -234,6 +234,12 @@ a { color: inherit; }
   color: var(--muted);
 }
 .footer p { max-width: 76ch; }
+.footer p + p { margin-top: 8px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 20px 0 0; padding: 0; list-style: none; }
+.footer-links a { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); text-decoration: none; }
+.footer-links a:hover { color: var(--accent); }
+.nav nav a.nav-icon { display: inline-flex; font-size: 1.25rem; line-height: 1; text-decoration: none; transition: color 0.2s; }
+.nav-icon:hover { color: var(--ink); }
 
 /* --------------------------------------------------------------- studio */
 
@@ -376,7 +382,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scaleY(1.15); }
 }
 
 @media (max-width: 560px) {
-  .nav nav a:not(.btn) { display: none; }
+  .nav nav a:not(.btn):not(.nav-icon) { display: none; }
   .tiles { grid-template-columns: 1fr; }
   .tiles:not(.filtered) .tile-big, .tiles:not(.filtered) .tile-big:nth-of-type(n + 2) { grid-column: auto; }
   .tiles:not(.filtered) .tile-big canvas { aspect-ratio: 1 / 1; }
