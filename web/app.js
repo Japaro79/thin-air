@@ -1,5 +1,7 @@
 // Thin Air front end: gallery with live toolpath thumbnails and the design studio.
 
+import * as engine from './engine.js';
+
 const $ = (selector, root = document) => root.querySelector(selector);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const darkScheme = matchMedia('(prefers-color-scheme: dark)');
@@ -36,15 +38,8 @@ function decode(buffer) {
 }
 
 async function fetchPreview(design, params = {}, settings = {}, signal) {
-  const response = await fetch('/api/preview', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ design, params, settings }),
-    signal,
-  });
-  if (!response.ok) throw new Error(`Preview failed (${response.status})`);
-  const stats = JSON.parse(response.headers.get('X-Stats'));
-  return { path: decode(await response.arrayBuffer()), stats };
+  const { buffer, stats } = await engine.preview(design, params, settings, signal);
+  return { path: decode(buffer), stats };
 }
 
 const defaultPreviews = new Map();
@@ -686,7 +681,7 @@ function onParamChange() {
 let viewerPromise = null;
 
 function ensureViewer() {
-  viewerPromise ??= import('/static/viewer.js')
+  viewerPromise ??= import('./viewer.js')
     .then(({ Viewer }) => {
       state.viewer = new Viewer($('#viewport'), palette());
       return state.viewer;
@@ -752,6 +747,7 @@ function requestPreview({ fit = false, delay = 80 } = {}) {
     previewAbort = new AbortController();
     const design = state.design;
     $('#loading-bar').hidden = false;
+    if (engine.needsWarmup(design.id, state.values.get(design.id), state.settings)) showMessage(engine.loadingMessage);
     try {
       const { path, stats } = await fetchPreview(design.id, state.values.get(design.id), state.settings, previewAbort.signal);
       if (design !== state.design) return;
@@ -767,7 +763,7 @@ function requestPreview({ fit = false, delay = 80 } = {}) {
     } catch (error) {
       if (error.name === 'AbortError') return;
       $('#loading-bar').hidden = true;
-      showMessage('No se ha podido generar la vista previa. Comprueba que el servidor está en marcha y mueve un control para reintentar.');
+      showMessage('No se ha podido generar la vista previa. Mueve un control para reintentar.');
     }
   }, delay);
 }
@@ -805,6 +801,7 @@ function openStudio(id) {
   const index = designs.indexOf(design);
   state.design = design;
   if (!state.values.has(id)) state.values.set(id, defaultsFor(design));
+  engine.warmUp();
 
   $('#home').hidden = true;
   $('#studio').hidden = false;
@@ -871,25 +868,20 @@ async function download() {
   label.textContent = 'Generando G-code';
   error.hidden = true;
   try {
-    const response = await fetch('/api/gcode', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        design: state.design.id,
-        params: state.values.get(state.design.id),
-        settings: state.settings,
-        printer: state.printer,
-      }),
+    const blob = await engine.gcode({
+      design: state.design.id,
+      params: state.values.get(state.design.id),
+      settings: state.settings,
+      printer: state.printer,
     });
-    if (!response.ok) throw new Error(String(response.status));
-    const url = URL.createObjectURL(await response.blob());
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
     link.download = `thin-air-${state.design.id}.gcode`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   } catch (failure) {
-    error.textContent = 'No se ha podido generar el G-code. Comprueba que el servidor está en marcha y vuelve a intentarlo.';
+    error.textContent = 'No se ha podido generar el G-code. Vuelve a intentarlo.';
     error.hidden = false;
   } finally {
     button.disabled = false;
@@ -932,9 +924,7 @@ function wireUp() {
 
 async function start() {
   try {
-    const response = await fetch('/api/catalog');
-    if (!response.ok) throw new Error(String(response.status));
-    state.catalog = await response.json();
+    state.catalog = await engine.loadCatalog();
   } catch (error) {
     $('#catalogue-error').hidden = false;
     return;

@@ -27,6 +27,18 @@
         "8600"
       ],
       "port": 8600
+    },
+    {
+      "name": "thin-air-static",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8700",
+        "--directory",
+        "_site"
+      ],
+      "port": 8700
     }
   ]
 }
