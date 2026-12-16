@@ -1,0 +1,7 @@
+fullcontrol
+starlette
+uvicorn
+pytest
+# only for the older Streamlit prototype (app.py)
+streamlit
+plotly

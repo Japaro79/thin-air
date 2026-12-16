@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thin Air - estudio de trayectorias para FullControl</title>
+  <meta name="description" content="Diseños paramétricos de impresión 3D que tienden puentes, cuelgan y suben por el aire. Ajústalos en 3D y descarga el G-code.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script type="importmap">
+    {"imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }}
+  </script>
+</head>
+<body>
+  <header class="nav">
+    <a class="wordmark" href="#/">Thin Air</a>
+    <nav aria-label="Principal">
+      <a href="#/" data-scroll="designs">Diseños</a>
+      <a href="#/" data-scroll="printing">Antes de imprimir</a>
+      <button class="nav-link" type="button" id="open-machine">Mi máquina</button>
+    </nav>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Imprime en el aire.</h1>
+        <p>Dieciséis diseños paramétricos con FullControl. Ajusta cada uno en 3D y descarga un G-code que tiende puentes, cuelga y sube por el aire.</p>
+        <a class="btn btn-solid btn-lg" href="#/" data-scroll="designs">Ver los diseños</a>
+      </div>
+      <figure class="hero-figure">
+        <a href="#/design/strings" aria-label="Abrir Strings en el estudio">
+          <canvas id="hero-canvas" data-design="strings"></canvas>
+        </a>
+        <figcaption>Strings, tal como se genera. Las líneas naranjas se imprimen sin nada debajo.</figcaption>
+      </figure>
+    </section>
+
+    <section class="catalogue" id="designs">
+      <h2>Siete formas de salirse de la capa</h2>
+      <p class="lede">Cada vista previa es la trayectoria real, dibujada con los mismos datos que se convierten en G-code.</p>
+      <div class="chips" id="chips" role="group" aria-label="Filtrar por técnica"></div>
+      <p class="technique" id="technique" aria-live="polite"></p>
+      <div class="tiles" id="tiles"></div>
+      <p class="empty" id="catalogue-error" hidden>No se ha podido cargar el catálogo de diseños. Comprueba que el servidor está en marcha y recarga la página.</p>
+    </section>
+
+    <section class="printing" id="printing">
+      <div class="printing-lead">
+        <h2>Este G-code no conoce tu impresora.</h2>
+        <p>Un laminador decide por ti y juega sobre seguro. Aquí la boquilla hace exactamente lo que dibuja el diseño: sube, baja y cruza el vacío. Ningún diseño de esta web se ha comprobado todavía en una impresora real, así que la primera impresión de cada uno es una prueba.</p>
+      </div>
+      <ol class="steps">
+        <li><h3>Configura tu máquina</h3><p>En Mi máquina eliges impresora, boquilla y lo que ocupa el cabezal. El G-code y el aviso de choques salen de esos datos.</p></li>
+        <li><h3>Ajusta el diseño</h3><p>Mueve los controles y mira la vista 3D. Con el botón de reproducir ves el orden real en que se imprime cada línea.</p></li>
+        <li><h3>Lee el aviso del cabezal</h3><p>Debajo de la vista se indica si el cabezal pasa o choca con lo ya impreso, cuánto y a qué altura. Si choca, corrige antes de descargar.</p></li>
+        <li><h3>Descarga y repasa</h3><p>Abre el archivo en el visor de tu laminador antes de enviarlo. Comprueba la posición en la cama, las temperaturas y las primeras líneas.</p></li>
+      </ol>
+      <div class="cautions">
+        <section>
+          <h3>Antes de lanzar el archivo</h3>
+          <ul>
+            <li><strong>El arranque.</strong> Las primeras líneas calientan, hacen el homing y purgan según el perfil elegido. En las Bambu P1 se usa el del X1, sin verificar. Compáralo con un G-code laminado para tu impresora.</li>
+            <li><strong>La posición.</strong> La pieza se centra en X100 Y100. Cámbialo en Ajustes de impresión si tu cama es otra y comprueba que cabe entera.</li>
+            <li><strong>Una prueba corta.</strong> Baja la altura y los radios hasta que tarde diez minutos. Lo que falla en grande también falla en pequeño, y cuesta menos.</li>
+            <li><strong>La primera capa.</strong> Estas piezas apoyan muy poco en la cama. Límpiala y nivélala: si se suelta, la boquilla la arrastra.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Mientras imprime</h3>
+          <ul>
+            <li><strong>No te alejes.</strong> Quédate junto a la impresora la primera vez con cada diseño, con la parada a mano.</li>
+            <li><strong>El cabezal puede chocar.</strong> La punta baja entre material ya impreso y lo que la rodea es mucho más ancho. El aviso es una aproximación: no conoce el conducto del ventilador ni la sonda de tu máquina.</li>
+            <li><strong>Lo que va en el aire.</strong> Puentes, bucles y hebras necesitan ir despacio y con el ventilador al máximo. Si cuelgan, baja la velocidad antes que la temperatura.</li>
+            <li><strong>El material.</strong> El PLA es el más fácil para estas técnicas. PETG y ABS tardan más en endurecer y cuelgan más.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Si haces una lámpara</h3>
+          <ul>
+            <li><strong>Solo luz LED fría.</strong> El PLA se ablanda en torno a 60 grados. Nunca uses una bombilla incandescente o halógena dentro de una pantalla impresa.</li>
+            <li><strong>El aro va incluido.</strong> En modo lámpara la pieza empieza con el aro del kit LED 001. Prueba que encaja en el portalámparas antes de imprimir la pantalla entera.</li>
+            <li><strong>Deja salir el calor.</strong> Una pantalla cerrada por arriba acumula temperatura. Las mallas abiertas ventilan mejor que una pared cerrada.</li>
+          </ul>
+        </section>
+      </div>
+      <dl class="legend">
+        <div>
+          <dt><span class="swatch swatch-print"></span>Apoyado</dt>
+          <dd>Impreso sobre material que ya está debajo, a velocidad normal.</dd>
+        </div>
+        <div>
+          <dt><span class="swatch swatch-air"></span>En el aire</dt>
+          <dd>Puentes, bucles y hebras sin nada debajo. Despacio y con el ventilador al máximo.</dd>
+        </div>
+        <div>
+          <dt><span class="swatch swatch-blob"></span>Gotas</dt>
+          <dd>La boquilla se para y extruye una gota en el sitio.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <footer class="footer">
+      <p>Thin Air genera el G-code con <a href="https://github.com/FullControlXYZ/fullcontrol" target="_blank" rel="noopener">FullControl</a>, la biblioteca de código abierto de Andrew Gleadall y Dirk Leas. Es un proyecto independiente, sin relación con ellos.</p>
+    </footer>
+  </main>
+
+  <main id="studio" hidden>
+    <section class="stage" aria-label="Vista previa 3D">
+      <div class="stage-bar">
+        <a class="link-back" href="#/"><i class="ph ph-arrow-left" aria-hidden="true"></i>Todos los diseños</a>
+        <div class="stage-switch">
+          <a id="prev-design" class="icon-btn" aria-label="Diseño anterior"><i class="ph ph-caret-left" aria-hidden="true"></i></a>
+          <a id="next-design" class="icon-btn" aria-label="Diseño siguiente"><i class="ph ph-caret-right" aria-hidden="true"></i></a>
+        </div>
+      </div>
+      <div class="viewport" id="viewport">
+        <div class="loading-bar" id="loading-bar" hidden></div>
+        <p class="viewport-message" id="viewport-message" hidden></p>
+      </div>
+      <div class="timeline">
+        <button class="icon-btn" id="play" aria-label="Reproducir el orden de impresión"><i class="ph ph-play" aria-hidden="true"></i></button>
+        <label class="timeline-label" for="scrub">Orden de impresión</label>
+        <input type="range" id="scrub" min="0" max="1000" value="1000">
+      </div>
+      <dl class="stats" id="stats"></dl>
+      <p class="head-check" id="head-check" role="status" hidden><i aria-hidden="true"></i><span></span></p>
+    </section>
+
+    <aside class="panel" aria-label="Ajustes del diseño">
+      <div class="panel-scroll">
+        <p class="panel-family" id="design-family"></p>
+        <h1 id="design-name"></h1>
+        <p class="panel-blurb" id="design-blurb"></p>
+        <div class="panel-actions">
+          <button class="btn btn-line" id="shuffle"><i class="ph ph-shuffle" aria-hidden="true"></i>Sorpréndeme</button>
+          <button class="btn btn-line" id="reset"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>Restablecer</button>
+        </div>
+        <section class="sketch" id="sketch" aria-labelledby="sketch-title" hidden>
+          <h2 id="sketch-title">Movimiento en Z</h2>
+          <p class="sketch-hint">Arrastra para dibujar cómo sube y baja la boquilla en un tramo. Arriba es más alto.</p>
+          <div class="sketch-pad">
+            <canvas id="sketch-canvas" role="img" aria-label="Lienzo para dibujar la altura de la boquilla a lo largo de un tramo"></canvas>
+            <p class="sketch-empty" id="sketch-empty" hidden>Línea plana: la boquilla no se mueve en Z. Arrastra o elige una onda.</p>
+          </div>
+          <div class="sketch-tools">
+            <button class="btn btn-line" type="button" id="sketch-undo"><i class="ph ph-arrow-u-up-left" aria-hidden="true"></i>Deshacer</button>
+            <button class="btn btn-line" type="button" id="sketch-clear"><i class="ph ph-minus" aria-hidden="true"></i>Aplanar</button>
+          </div>
+          <div class="field">
+            <span class="field-label">Empezar desde una onda</span>
+            <div class="waves" id="sketch-presets" role="group" aria-label="Ondas de partida"></div>
+          </div>
+        </section>
+        <form id="params" autocomplete="off"></form>
+        <p class="note" id="design-note"></p>
+        <details class="machine">
+          <summary>Ajustes de impresión</summary>
+          <p class="machine-line"><span id="machine-summary"></span> <button class="link" type="button" id="edit-machine">Cambiar máquina</button></p>
+          <form id="settings" autocomplete="off"></form>
+        </details>
+      </div>
+      <div class="panel-foot">
+        <button class="btn btn-solid btn-lg btn-block" id="download"><i class="ph ph-download-simple" aria-hidden="true"></i><span>Descargar G-code</span></button>
+        <p class="foot-error" id="download-error" role="alert" hidden></p>
+        <p class="foot-error" id="download-warning" hidden>Con estos valores el cabezal chocaría. Puedes descargarlo, pero corrígelo antes de imprimir.</p>
+      </div>
+    </aside>
+  </main>
+
+  <dialog class="machine-dialog" id="machine" aria-labelledby="machine-title">
+    <form method="dialog" id="machine-form" autocomplete="off">
+      <h2 id="machine-title">Tu máquina</h2>
+      <p class="dialog-lede">El G-code y la comprobación de choques se calculan para esta impresora. Se guarda en este navegador.</p>
+      <div class="pair">
+        <div class="field">
+          <label for="brand">Marca</label>
+          <select id="brand"></select>
+        </div>
+        <div class="field">
+          <label for="model">Modelo</label>
+          <select id="model"></select>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label">Boquilla</span>
+        <div class="segmented" id="nozzle" role="group" aria-label="Diámetro de la boquilla"></div>
+        <small>Ajusta el ancho de extrusión y la altura de capa de partida.</small>
+      </div>
+      <fieldset class="group">
+        <legend>Cabezal</legend>
+        <p class="dialog-lede">Lo que ocupa el cabezal alrededor de la punta. Son medidas genéricas: mídelas con un calibre para que el aviso de choques sea fiable.</p>
+        <div class="pair" id="head-fields"></div>
+        <p class="dialog-lede" id="head-note" hidden>Para esta impresora se usa una estimación prudente: la carcasa del cabezal toca antes que la boquilla y deja subir unos 20 grados. No es una medida oficial.</p>
+      </fieldset>
+      <div class="dialog-actions">
+        <button class="btn btn-line" type="button" id="machine-cancel">Cancelar</button>
+        <button class="btn btn-solid" type="submit">Guardar máquina</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
