@@ -1,7 +1,30 @@
 # Architecture
 
 Thin Air has two parts: a Python package (`fcdesigner`) that turns slider values into a toolpath, and a static
-front end (`web/`) that shows the catalogue, sends slider values to the server and renders the result.
+front end (`web/`) that shows the catalogue, asks for toolpaths and renders the result.
+
+## Two ways to run, one code path
+
+The toolpath logic lives in `fcdesigner/api.py`, which has no web framework dependency. Two hosts call it:
+
+| Mode | Where it runs | How the front end reaches it |
+|------|---------------|------------------------------|
+| **Server** (local development) | `fcdesigner/server.py`, a thin Starlette layer | `fetch('api/...')` |
+| **Static** (GitHub Pages) | The visitor's browser, under Pyodide in a Web Worker | `postMessage` to `web/engine-worker.js` |
+
+`web/engine.js` hides the difference from the rest of the UI. It picks the mode from a marker that
+`scripts/build_site.py` adds to the published page (`<meta name="thin-air-mode" content="static">`).
+
+In static mode:
+
+- `static/data/catalog.json` and `static/data/previews/<design>.bin` are generated at build time, so the home page and
+  any design at its default values need no Python at all.
+- Any other request goes to the worker. On first use it loads Pyodide from jsDelivr, installs `fullcontrol` with
+  micropip and unpacks `static/py/fcdesigner.zip` (the package without `server.py`).
+- Only the newest preview matters while a slider is dragged: one job runs, one waits, and a waiting job is replaced
+  when a newer one arrives.
+
+The request flow below shows the server mode; in static mode the same calls go through the worker.
 
 ## Request flow
 
@@ -50,7 +73,8 @@ the same way for every design.
 |--------|----------------|
 | `designs.py` | The catalogue. `Param` describes and validates a slider, `Family` a technique, `Design` binds sliders to a builder function. `DESIGNS` is the registry the server reads. |
 | `toolpath.py` | `Move`, G-code export through FullControl and preview traces for the Streamlit prototype. |
-| `server.py` | Starlette app. Validates the request, builds the moves, computes statistics and encodes the preview. Also defines the shared print settings (`SETTINGS`). |
+| `api.py` | Framework-free API core: validates the request, builds the moves, computes statistics, encodes the preview and writes the G-code. Defines the shared print settings (`SETTINGS`) and `ApiError`. |
+| `server.py` | Starlette app: maps HTTP requests to `api.py` and `ApiError` to HTTP 400. |
 | `clearance.py` | Replays the toolpath with a height map of what is already printed and compares it with the underside of the print head (nozzle cone plus heater block). |
 | `limits.py` | Closed-form collision limit for a Z wave: the highest rise of same-turn material inside the head's footprint. |
 | `patterns.py` | Openwork walls (pillars, arches, lattice) built from cells around the circumference. |

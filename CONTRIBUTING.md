@@ -20,6 +20,17 @@ Run the tests before every commit:
 python -m pytest
 ```
 
+To check the static site that GitHub Pages serves (Python running in the browser):
+
+```bash
+python -m scripts.build_site
+python -m http.server 8700 --directory _site
+```
+
+Keep toolpath logic in `fcdesigner/api.py` and the modules it calls, never in `server.py`: the browser version only
+ships the package without the server. Front-end code must use relative URLs so the site also works under
+`/thin-air/` on GitHub Pages.
+
 ## Conventions
 
 - **Language**: code, comments, docstrings, tests and commit messages are in English. User-facing text (slider

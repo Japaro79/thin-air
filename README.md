@@ -8,6 +8,8 @@ anchors, loops left to droop under gravity, strands drawn through open air, non-
 blobs deposited one by one. You tune each design with sliders, inspect the toolpath in a live 3D preview, check the
 print head for collisions and download printer-ready G-code.
 
+**Try it online: <https://japaro79.github.io/thin-air/>** — no installation, everything runs in your browser.
+
 > The user interface is in Spanish. Code, comments and documentation are in English.
 
 ---
@@ -16,6 +18,7 @@ print head for collisions and download printer-ready G-code.
 
 - [Features](#features)
 - [Design catalogue](#design-catalogue)
+- [Online version](#online-version)
 - [Quick start](#quick-start)
 - [Usage](#usage)
 - [Supported printers](#supported-printers)
@@ -28,9 +31,10 @@ print head for collisions and download printer-ready G-code.
 ## Features
 
 - **16 parametric designs** across 7 printing techniques, each with validated sliders.
-- **Live 3D preview** in the browser (three.js), with moves colour-coded by kind: supported, bridge, free strand,
-  blob and travel. The preview is streamed as a compact binary block, so sliders stay fluid even for paths with tens
-  of thousands of moves.
+- **Runs in the browser**: the online version executes the Python toolpath code with Pyodide, so there is no server
+  and nothing you design leaves your computer.
+- **Live 3D preview** (three.js) with moves colour-coded by kind: supported, bridge, free strand, blob and travel.
+  Play or scrub the print order to watch how the part is built.
 - **Freehand Z profile**: the *Cenefa* design lets you draw the nozzle's vertical motion and repeats it around the
   vase.
 - **Print statistics**: move count, layers, height, filament used, length printed in the air and estimated time.
@@ -55,12 +59,25 @@ print head for collisions and download printer-ready G-code.
 
 See [docs/designs.md](docs/designs.md) for a description of every design.
 
+## Online version
+
+The site at <https://japaro79.github.io/thin-air/> is a static build published on GitHub Pages:
+
+- The catalogue and every design's default preview are generated at build time, so the home page loads instantly.
+- When you change a design, your browser downloads [Pyodide](https://pyodide.org) (Python compiled to WebAssembly)
+  and FullControl once, then runs the same Python code as the local server. The first change takes a few seconds;
+  the following ones take well under a second.
+- The G-code is identical to the one the local server produces.
+
+You only need the local install below to develop Thin Air or to use it offline.
+
 ## Quick start
 
 ### Requirements
 
-- Python 3.12 (3.10 or newer should work; 3.12 is what the project is tested on)
-- A modern browser with WebGL. three.js and the icon font load from a CDN, so the preview needs internet access.
+- Python 3.12 (the version the project is tested on)
+- A modern browser with WebGL. three.js, the icon font and Pyodide load from CDNs, so the browser needs internet
+  access.
 
 ### Install
 
@@ -107,6 +124,16 @@ Open <http://localhost:8600> in your browser.
 Read *Antes de imprimir* in the app before your first print: these parts barely touch the bed, so bed preparation
 matters.
 
+### Build the static site
+
+```bash
+python -m scripts.build_site
+python -m http.server 8700 --directory _site
+```
+
+Open <http://localhost:8700>. This is exactly what GitHub Pages serves. Every push to `main` runs the tests, builds
+the site and deploys it (`.github/workflows/pages.yml`).
+
 ### Legacy prototype
 
 `app.py` is the original Streamlit prototype (vase or lampshade with a non-planar wave or openwork walls). It is
@@ -137,7 +164,8 @@ measurement.
 ```text
 thin-air/
 ├── fcdesigner/          # Python package: toolpath generation and web server
-│   ├── server.py        # Starlette app: catalogue, preview and G-code endpoints
+│   ├── api.py           # Framework-free API core, shared by the server and the browser
+│   ├── server.py        # Starlette app: thin HTTP layer over api.py
 │   ├── designs.py       # Design catalogue: sliders and toolpath builders
 │   ├── toolpath.py      # Move model and G-code export through FullControl
 │   ├── clearance.py     # Print head collision check
@@ -150,9 +178,14 @@ thin-air/
 ├── web/                 # Front end (vanilla JavaScript, no build step)
 │   ├── index.html
 │   ├── app.js           # UI: catalogue, sliders, drawing pad, downloads
+│   ├── engine.js        # Talks to the local server or to Python in the browser
+│   ├── engine-worker.js # Web worker that runs fcdesigner with Pyodide
 │   ├── viewer.js        # WebGL toolpath viewer
 │   └── styles.css
+├── scripts/
+│   └── build_site.py    # Builds the static site for GitHub Pages
 ├── tests/               # pytest suite
+├── .github/workflows/   # Test, build and deploy to GitHub Pages
 ├── app.py               # Legacy Streamlit prototype
 ├── sample_*.gcode       # Example outputs
 └── requirements.txt
@@ -165,7 +198,7 @@ python -m pytest
 ```
 
 The suite covers every design builder, the toolpath model, the clearance and collision checks, the kit slicer, the
-printer profiles and the HTTP API.
+printer profiles, the API and the static site build.
 
 ## Documentation
 
@@ -185,5 +218,9 @@ guarantee: fan ducts, probes and wipers are not modelled.
 
 ## Acknowledgements
 
-Built on [FullControl](https://fullcontrol.xyz) by Andrew Gleadall, which turns a list of points into G-code for
-real printers.
+Thin Air grew out of [FullControl](https://fullcontrol.xyz)
+([source code](https://github.com/FullControlXYZ/fullcontrol)), the open-source library by Andrew Gleadall and Dirk
+Leas for designing a printer's toolpath point by point, without a slicer. The idea comes from FullControl, and every
+G-code file Thin Air produces is generated with it. Thin Air is an independent project, not affiliated with them.
+
+The online version runs on [Pyodide](https://pyodide.org) and draws its preview with [three.js](https://threejs.org).

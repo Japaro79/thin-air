@@ -3,6 +3,9 @@
 The server is a [Starlette](https://www.starlette.io/) application in `fcdesigner/server.py`. All endpoints are
 relative to the server root (by default `http://localhost:8600`).
 
+The online version on GitHub Pages has no HTTP API: the same functions (`fcdesigner/api.py`) run in the browser.
+See [architecture.md](architecture.md#two-ways-to-run-one-code-path).
+
 | Method | Path | Purpose |
 |--------|------|---------|
 | GET | `/` | The web application (`web/index.html`) |
